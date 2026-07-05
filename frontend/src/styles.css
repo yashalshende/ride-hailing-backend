@@ -1,0 +1,178 @@
+@import url("https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&display=swap");
+@import "tailwindcss";
+
+:root {
+  color-scheme: light;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: "Space Grotesk", "Segoe UI", sans-serif;
+  color: rgb(15 23 42);
+  background:
+    radial-gradient(circle at 8% 10%, rgba(249, 115, 22, 0.18), transparent 22%),
+    radial-gradient(circle at 92% 8%, rgba(14, 165, 233, 0.18), transparent 24%),
+    radial-gradient(circle at 50% 80%, rgba(59, 130, 246, 0.08), transparent 20%),
+    linear-gradient(180deg, #fff9f4 0%, #f4f8fc 52%, #eef4fb 100%);
+  background-attachment: fixed;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button,
+input {
+  font: inherit;
+}
+
+#root {
+  min-height: 100vh;
+}
+
+.glass-panel {
+  background: rgba(255, 255, 255, 0.78);
+  backdrop-filter: blur(18px);
+}
+
+.mesh-sheen {
+  position: relative;
+}
+
+.mesh-sheen::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background:
+    linear-gradient(135deg, rgba(255, 255, 255, 0.65), rgba(255, 255, 255, 0.08)),
+    linear-gradient(180deg, rgba(249, 115, 22, 0.08), rgba(14, 165, 233, 0.02));
+  pointer-events: none;
+}
+
+.hover-lift {
+  transition:
+    transform 220ms ease,
+    box-shadow 220ms ease,
+    border-color 220ms ease;
+}
+
+.hover-lift:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 24px 60px -36px rgba(15, 23, 42, 0.45);
+}
+
+.animate-rise {
+  animation: riseIn 560ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.animate-rise-delay {
+  animation: riseIn 760ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.animate-float {
+  animation: floatY 4.8s ease-in-out infinite;
+}
+
+.animate-float-slow {
+  animation: floatY 7s ease-in-out infinite;
+}
+
+.animate-drift {
+  animation: driftX 11s linear infinite;
+}
+
+.animate-glow {
+  animation: glowPulse 3.4s ease-in-out infinite;
+}
+
+.route-dash {
+  stroke-dasharray: 10 12;
+  animation: routeDash 12s linear infinite;
+}
+
+.road-stripes {
+  background-image: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.25) 0 14px,
+    transparent 14px 28px
+  );
+  background-size: 40px 100%;
+  animation: roadShift 2.6s linear infinite;
+}
+
+@keyframes riseIn {
+  from {
+    opacity: 0;
+    transform: translateY(24px) scale(0.985);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes floatY {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+@keyframes driftX {
+  0% {
+    transform: translateX(-8px);
+  }
+
+  50% {
+    transform: translateX(8px);
+  }
+
+  100% {
+    transform: translateX(-8px);
+  }
+}
+
+@keyframes glowPulse {
+  0%,
+  100% {
+    opacity: 0.72;
+    filter: blur(0px);
+  }
+
+  50% {
+    opacity: 1;
+    filter: blur(2px);
+  }
+}
+
+@keyframes routeDash {
+  from {
+    stroke-dashoffset: 0;
+  }
+
+  to {
+    stroke-dashoffset: -220;
+  }
+}
+
+@keyframes roadShift {
+  from {
+    background-position: 0 0;
+  }
+
+  to {
+    background-position: 40px 0;
+  }
+}
