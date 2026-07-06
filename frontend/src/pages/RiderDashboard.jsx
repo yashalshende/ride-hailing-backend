@@ -12,7 +12,7 @@ import StatCard from "../components/StatCard";
 import { useToast } from "../context/ToastContext";
 import { apiRequest } from "../lib/api";
 import { formatMoney } from "../lib/format";
-import { roleHome } from "../lib/session";
+import { roleHome, roleSwitchPath } from "../lib/session";
 
 export default function RiderDashboard({ session, setSession }) {
   const navigate = useNavigate();
@@ -93,8 +93,8 @@ export default function RiderDashboard({ session, setSession }) {
         description="Everything a rider needs is grouped into one clear screen: trip creation, live ride states, and auto-generated payment records."
         primaryAction={<ActionButton variant="primary" onClick={load}>Refresh data</ActionButton>}
         secondaryAction={
-          <Link to="/driver">
-            <ActionButton variant="ghost">View driver console</ActionButton>
+          <Link to={roleSwitchPath("ROLE_DRIVER")}>
+            <ActionButton variant="ghost">Switch to driver login</ActionButton>
           </Link>
         }
         stats={[

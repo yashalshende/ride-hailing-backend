@@ -1,8 +1,8 @@
-import { Navigate } from "react-router-dom";
+import { Link, Navigate, useLocation } from "react-router-dom";
 import AppShell from "../components/AppShell";
 import DashboardCard from "../components/DashboardCard";
 import ActionButton from "../components/ActionButton";
-import { roleHome } from "../lib/session";
+import { roleHome, roleEntryPath, roleLabel } from "../lib/session";
 import AuthForm from "../components/forms/AuthForm";
 
 const loginFields = [
@@ -11,9 +11,16 @@ const loginFields = [
 ];
 
 export default function LoginPage({ session, setSession }) {
-  if (session) {
+  const location = useLocation();
+  const switchRole = new URLSearchParams(location.search).get("switchRole");
+  const switchingToDifferentRole = Boolean(switchRole && session && session.role !== switchRole);
+
+  if (session && !switchingToDifferentRole) {
     return <Navigate to={roleHome(session.role)} replace />;
   }
+
+  const switchLabel = switchRole ? roleLabel(switchRole) : null;
+  const switchEntryPath = switchRole ? roleEntryPath(switchRole) : "/register/rider";
 
   return (
     <AppShell session={session} setSession={setSession}>
@@ -28,8 +35,31 @@ export default function LoginPage({ session, setSession }) {
             drivers, and admin users to their own dashboard automatically.
           </p>
 
+          {switchingToDifferentRole ? (
+            <div className="mt-5 rounded-[22px] border border-[rgba(46,219,147,0.24)] bg-[rgba(46,219,147,0.08)] px-4 py-4 text-sm text-zinc-100">
+              Sign in with a {switchLabel?.toLowerCase()} account to open that workspace.
+              {switchRole === "ROLE_ADMIN" ? null : (
+                <>
+                  {" "}
+                  Need a new {switchLabel?.toLowerCase()} profile first?{" "}
+                  <Link
+                    to={switchEntryPath}
+                    className="font-semibold text-[var(--color-accent)] underline underline-offset-4"
+                  >
+                    Open {switchLabel?.toLowerCase()} registration
+                  </Link>
+                  .
+                </>
+              )}
+            </div>
+          ) : null}
+
           <div className="mt-6 grid gap-4 md:grid-cols-2">
-            <HintCard title="Admin demo access" text="Email: admin@ridehailing.com" subtext="Password: Admin@123" />
+            <HintCard
+              title="Admin demo access"
+              text="Email: admin@ridehailing.com"
+              subtext="Use the exact case-sensitive password: Admin@123"
+            />
             <HintCard title="Live API flow" text="JWT session is stored locally" subtext="All calls continue against localhost:8080" />
           </div>
 

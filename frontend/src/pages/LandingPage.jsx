@@ -118,6 +118,11 @@ export default function LandingPage({ session, setSession }) {
               text="Create a driver profile with location and vehicle details for dispatch testing."
               to="/register/driver"
             />
+            <AccessTile
+              title="Admin login"
+              text="Jump straight to the admin sign-in for riders, drivers, rides, and payments."
+              to="/login?switchRole=ROLE_ADMIN"
+            />
           </div>
         </DashboardCard>
       </section>

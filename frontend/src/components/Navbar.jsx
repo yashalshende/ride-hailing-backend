@@ -1,15 +1,15 @@
 import { CarFront, LogOut, Menu, ShieldCheck, UserRound, UsersRound, X } from "lucide-react";
 import { useState } from "react";
 import { Link, NavLink, useNavigate } from "react-router-dom";
-import { clearSession } from "../lib/session";
+import { clearSession, navTarget } from "../lib/session";
 import ActionButton from "./ActionButton";
 import StatusBadge from "./StatusBadge";
 
 const navItems = [
   { to: "/", label: "Home", icon: CarFront },
-  { to: "/rider", label: "Rider", icon: UserRound },
-  { to: "/driver", label: "Driver", icon: UsersRound },
-  { to: "/admin", label: "Admin", icon: ShieldCheck },
+  { to: "/rider", label: "Rider", icon: UserRound, role: "ROLE_RIDER" },
+  { to: "/driver", label: "Driver", icon: UsersRound, role: "ROLE_DRIVER" },
+  { to: "/admin", label: "Admin", icon: ShieldCheck, role: "ROLE_ADMIN" },
 ];
 
 export default function Navbar({ session, setSession }) {
@@ -60,7 +60,7 @@ export default function Navbar({ session, setSession }) {
               return (
                 <NavLink
                   key={item.to}
-                  to={item.to}
+                  to={navTarget(item.to, item.role, session)}
                   aria-label={`Open ${item.label} page`}
                   className={({ isActive }) =>
                     [
@@ -112,13 +112,13 @@ export default function Navbar({ session, setSession }) {
             <nav className="grid gap-2" aria-label="Mobile role navigation">
               {navItems.map((item) => {
                 const Icon = item.icon;
-                return (
-                  <NavLink
-                    key={item.to}
-                    to={item.to}
-                    aria-label={`Open ${item.label} page`}
-                    onClick={() => setMenuOpen(false)}
-                    className={({ isActive }) =>
+              return (
+                <NavLink
+                  key={item.to}
+                  to={navTarget(item.to, item.role, session)}
+                  aria-label={`Open ${item.label} page`}
+                  onClick={() => setMenuOpen(false)}
+                  className={({ isActive }) =>
                       [
                         "inline-flex items-center justify-between rounded-2xl border px-4 py-3 text-sm font-semibold tracking-[-0.01em] transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--color-bg)]",
                         isActive

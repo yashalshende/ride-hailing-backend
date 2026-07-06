@@ -1,5 +1,17 @@
 # Ride-Hailing Backend
 
+## Demo Login Credentials
+
+- Admin
+  - Email: `admin@ridehailing.com`
+  - Password: `Admin@123`
+- Rider
+  - Email: `demo.rider@ridehailing.com`
+  - Password: `Rider@123`
+- Driver
+  - Email: `demo.driver@ridehailing.com`
+  - Password: `Driver@123`
+
 This project is a Spring Boot ride-hailing platform with an integrated React frontend. It includes JWT authentication, role-based access for riders, drivers, and admin users, ride state-machine rules, location-based ride discovery for drivers, automatic payment creation when a ride is completed, and a polished dashboard-style UI served directly by the backend.
 
 ## What the app supports

@@ -27,6 +27,9 @@ export default function AuthForm({
   const [form, setForm] = useState(createInitialForm(fields));
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const isLoginForm = endpoint === "/auth/login";
+  const showCredentialHint =
+    isLoginForm && typeof error === "string" && error.toLowerCase().includes("bad credentials");
 
   useEffect(() => {
     setForm(createInitialForm(fields));
@@ -105,6 +108,7 @@ export default function AuthForm({
                     className={inputClassName}
                     type={field.type || "text"}
                     placeholder={field.placeholder}
+                    autoComplete={field.type === "password" ? "current-password" : "email"}
                     value={form[field.name]}
                     onChange={(event) =>
                       setForm((current) => ({ ...current, [field.name]: event.target.value }))
@@ -117,8 +121,16 @@ export default function AuthForm({
         </div>
 
         {error ? (
-          <div className="rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+          <div
+            className="rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
+            aria-live="polite"
+          >
             {error}
+            {showCredentialHint ? (
+              <div className="mt-2 text-xs font-medium text-red-600">
+                Admin demo login is case-sensitive. Use <span className="font-bold">admin@ridehailing.com</span> and <span className="font-bold">Admin@123</span>.
+              </div>
+            ) : null}
           </div>
         ) : null}
 

@@ -12,7 +12,7 @@ import StatCard from "../components/StatCard";
 import { useToast } from "../context/ToastContext";
 import { apiRequest } from "../lib/api";
 import { formatMoney } from "../lib/format";
-import { roleHome } from "../lib/session";
+import { roleHome, roleSwitchPath } from "../lib/session";
 
 const inputClassName =
   "h-12 w-full rounded-2xl border border-zinc-200 bg-zinc-50 px-4 text-sm text-black outline-none transition placeholder:text-zinc-400 focus:border-zinc-900";
@@ -106,8 +106,8 @@ export default function DriverDashboard({ session, setSession }) {
         description="The driver console keeps location, availability, ride actions, and payment outcomes in one focused view."
         primaryAction={<ActionButton variant="primary" onClick={load}>Refresh data</ActionButton>}
         secondaryAction={
-          <Link to="/admin">
-            <ActionButton variant="ghost">View admin deck</ActionButton>
+          <Link to={roleSwitchPath("ROLE_ADMIN")}>
+            <ActionButton variant="ghost">Switch to admin login</ActionButton>
           </Link>
         }
         stats={[

@@ -14,7 +14,7 @@ import RideList from "../components/lists/RideList";
 import StatCard from "../components/StatCard";
 import { apiRequest } from "../lib/api";
 import { formatMoney } from "../lib/format";
-import { roleHome } from "../lib/session";
+import { roleHome, roleSwitchPath } from "../lib/session";
 
 export default function AdminDashboard({ session, setSession }) {
   const navigate = useNavigate();
@@ -74,8 +74,8 @@ export default function AdminDashboard({ session, setSession }) {
         description="The admin view gives you complete backend visibility while preserving the current security and endpoint structure already present in the Spring Boot project."
         primaryAction={<ActionButton variant="primary" onClick={load}>Refresh data</ActionButton>}
         secondaryAction={
-          <Link to="/register/driver">
-            <ActionButton variant="ghost">Open registration</ActionButton>
+          <Link to={roleSwitchPath("ROLE_DRIVER")}>
+            <ActionButton variant="ghost">Switch to driver login</ActionButton>
           </Link>
         }
         stats={[
