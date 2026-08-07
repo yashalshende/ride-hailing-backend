@@ -10,19 +10,24 @@ export default function DataTable({
   rows,
   loading,
   emptyTitle = "Nothing here yet",
-  emptyDescription = "Create or load some data to populate this section.",
+  emptyDescription = "Add data to continue.",
 }) {
+  const safeRows = rows ?? [];
+
   return (
     <DashboardCard tone="light">
       <SectionHeading title={title} description={description} />
 
       {loading ? (
-        <Loading label="Loading dashboard records" />
-      ) : rows.length ? (
+        <Loading label="Loading results" />
+      ) : safeRows.length ? (
         <>
           <div className="space-y-3 md:hidden">
-            {rows.map((row) => (
-              <div key={row.id ?? JSON.stringify(row)} className="rounded-[22px] border border-zinc-200 bg-zinc-50 p-4">
+            {safeRows.map((row) => (
+              <div
+                key={row.id ?? JSON.stringify(row)}
+                className="rounded-[22px] border border-zinc-200 bg-zinc-50 p-4"
+              >
                 <div className="space-y-3">
                   {columns.map((column) => (
                     <div key={column.header}>
@@ -49,7 +54,7 @@ export default function DataTable({
                 </tr>
               </thead>
               <tbody>
-                {rows.map((row) => (
+                {safeRows.map((row) => (
                   <tr
                     key={row.id ?? JSON.stringify(row)}
                     className="border-b border-zinc-100 align-top transition hover:bg-zinc-50"

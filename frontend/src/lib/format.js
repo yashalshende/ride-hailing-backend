@@ -4,9 +4,9 @@ const currencyFormatter = new Intl.NumberFormat("en-IN", {
   maximumFractionDigits: 2,
 });
 
-export function formatMoney(value) {
-  if (typeof value !== "number") {
-    return "INR 0.00";
+export function formatMoney(value, fallback = "Pending") {
+  if (typeof value !== "number" || Number.isNaN(value)) {
+    return fallback;
   }
 
   return currencyFormatter.format(value);
@@ -26,11 +26,11 @@ export function formatDate(value) {
 export function statusTone(value = "") {
   const normalized = String(value).toUpperCase();
 
-  if (["SUCCESS", "COMPLETED", "AVAILABLE", "ROLE_ADMIN"].includes(normalized)) {
+  if (["SUCCESS", "COMPLETED", "AVAILABLE", "MATCHED"].includes(normalized)) {
     return "success";
   }
 
-  if (["ONGOING", "ACCEPTED", "REQUESTED", "ROLE_DRIVER"].includes(normalized)) {
+  if (["ONGOING", "ACCEPTED", "REQUESTED"].includes(normalized)) {
     return "info";
   }
 
@@ -38,7 +38,7 @@ export function statusTone(value = "") {
     return "danger";
   }
 
-  if (["BUSY", "PENDING", "ROLE_RIDER"].includes(normalized)) {
+  if (["BUSY", "PENDING", "NOT_READY", "IDLE"].includes(normalized)) {
     return "warning";
   }
 
@@ -46,6 +46,22 @@ export function statusTone(value = "") {
 }
 
 export function titleize(value = "") {
+  if (!value || value === "null" || value === "undefined") {
+    return "Unknown";
+  }
+
+  if (value === "ROLE_RIDER") {
+    return "Rider";
+  }
+
+  if (value === "ROLE_DRIVER") {
+    return "Driver";
+  }
+
+  if (value === "ROLE_ADMIN") {
+    return "Admin";
+  }
+
   return value
     .toLowerCase()
     .replace(/^role_/, "")

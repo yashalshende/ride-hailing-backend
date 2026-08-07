@@ -53,7 +53,7 @@ public class DriverController {
     @PatchMapping("/me/availability")
     @PreAuthorize("hasAuthority('ROLE_DRIVER')")
     public DriverResponse updateAvailability(@AuthenticationPrincipal UserAccount currentUser,
-                                             @RequestBody UpdateAvailabilityRequest request) {
+                                             @Valid @RequestBody UpdateAvailabilityRequest request) {
         return driverService.updateAvailability(currentUser, request);
     }
 

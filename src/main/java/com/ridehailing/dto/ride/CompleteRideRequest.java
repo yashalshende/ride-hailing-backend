@@ -6,8 +6,8 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
 
 public record CompleteRideRequest(
-        @Positive double actualDistanceKm,
-        @Min(1) int actualDurationMinutes,
+        @NotNull @Positive Double actualDistanceKm,
+        @NotNull @Min(1) Integer actualDurationMinutes,
         @NotNull PaymentMethod paymentMethod
 ) {
 }

@@ -1,20 +1,21 @@
 import { useEffect, useState } from "react";
 import { Link, Navigate, useNavigate } from "react-router-dom";
+import { getAllDrivers } from "../api/driverApi";
+import { getAllPayments } from "../api/paymentApi";
+import { getAllRides } from "../api/rideApi";
+import { getAllRiders } from "../api/riderApi";
 import ActionButton from "../components/ActionButton";
 import AlertBanner from "../components/AlertBanner";
 import AppShell from "../components/AppShell";
 import DashboardCard from "../components/DashboardCard";
 import HeroSection from "../components/HeroSection";
-import DriverForm from "../components/forms/DriverForm";
-import RiderForm from "../components/forms/RiderForm";
 import DriverList from "../components/lists/DriverList";
 import PaymentList from "../components/lists/PaymentList";
 import RiderList from "../components/lists/RiderList";
 import RideList from "../components/lists/RideList";
 import StatCard from "../components/StatCard";
-import { apiRequest } from "../lib/api";
 import { formatMoney } from "../lib/format";
-import { roleHome, roleSwitchPath } from "../lib/session";
+import { roleHome } from "../lib/session";
 
 export default function AdminDashboard({ session, setSession }) {
   const navigate = useNavigate();
@@ -45,10 +46,10 @@ export default function AdminDashboard({ session, setSession }) {
     try {
       const token = session.accessToken;
       const [riderList, driverList, rideList, paymentList] = await Promise.all([
-        apiRequest("/riders", token),
-        apiRequest("/drivers", token),
-        apiRequest("/rides", token),
-        apiRequest("/payments", token),
+        getAllRiders(token),
+        getAllDrivers(token),
+        getAllRides(token),
+        getAllPayments(token),
       ]);
 
       setRiders(riderList);
@@ -66,55 +67,73 @@ export default function AdminDashboard({ session, setSession }) {
     return <Navigate to="/login" replace />;
   }
 
+  const totalRevenue = payments.reduce((sum, payment) => sum + payment.amount, 0);
+
   return (
     <AppShell session={session} setSession={setSession}>
       <HeroSection
         badge="Admin dashboard"
-        title="Monitor riders, drivers, rides, and payments from one deck."
-        description="The admin view gives you complete backend visibility while preserving the current security and endpoint structure already present in the Spring Boot project."
-        primaryAction={<ActionButton variant="primary" onClick={load}>Refresh data</ActionButton>}
+        title="Monitor riders, drivers, rides, and payments."
+        description="Use the admin view to review platform activity and the latest operational data."
+        primaryAction={
+          <ActionButton variant="primary" onClick={load}>
+            Refresh data
+          </ActionButton>
+        }
         secondaryAction={
-          <Link to={roleSwitchPath("ROLE_DRIVER")}>
-            <ActionButton variant="ghost">Switch to driver login</ActionButton>
+          <Link to="/login">
+            <ActionButton variant="ghost">Switch account</ActionButton>
           </Link>
         }
         stats={[
-          { label: "Riders", value: riders.length, hint: "Registered rider accounts" },
-          { label: "Drivers", value: drivers.length, hint: "Active supply side profiles" },
-          { label: "Rides", value: rides.length, hint: "Total ride records" },
+          { label: "Riders", value: riders.length, hint: "Registered accounts" },
+          { label: "Drivers", value: drivers.length, hint: "Active roster" },
+          { label: "Revenue", value: formatMoney(totalRevenue), hint: "Completed ride payments" },
         ]}
       />
 
-      {error ? <AlertBanner message={error} /> : null}
+      {error ? <AlertBanner title="Unable to load admin data" message={error} /> : null}
 
       <section className="mt-8 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-        <StatCard label="Payments total" value={formatMoney(payments.reduce((sum, payment) => sum + payment.amount, 0))} hint="Completed platform revenue" />
-        <StatCard label="Pending requests" value={rides.filter((ride) => ride.status === "REQUESTED").length} hint="Rides waiting for drivers" />
-        <StatCard label="Ongoing rides" value={rides.filter((ride) => ride.status === "ONGOING").length} hint="Trips currently active" />
-        <StatCard label="Completed rides" value={rides.filter((ride) => ride.status === "COMPLETED").length} hint="Trips that already generated payment" />
+        <StatCard label="Requested rides" value={rides.filter((ride) => ride.status === "REQUESTED").length} hint="Awaiting acceptance" />
+        <StatCard label="Ongoing rides" value={rides.filter((ride) => ride.status === "ONGOING").length} hint="Currently active" />
+        <StatCard label="Completed rides" value={rides.filter((ride) => ride.status === "COMPLETED").length} hint="Finished trips" />
+        <StatCard label="Payments" value={payments.length} hint="Recorded transactions" />
       </section>
 
-      <section className="mt-8 grid gap-6 xl:grid-cols-2">
-        <RiderForm onSuccess={load} />
-        <DriverForm onSuccess={load} />
-      </section>
+      <section className="mt-8 grid items-start gap-6 xl:grid-cols-2">
+        <DashboardCard tone="light">
+          <div className="text-[11px] font-bold uppercase tracking-[0.26em] text-zinc-500">
+            Operations overview
+          </div>
+          <h3 className="mt-3 text-2xl font-extrabold tracking-tight text-black">
+            Platform health at a glance
+          </h3>
+          <div className="mt-6 grid gap-4 sm:grid-cols-2">
+            <InfoTile label="Available drivers" value={drivers.filter((driver) => driver.available).length} />
+            <InfoTile label="Busy drivers" value={drivers.filter((driver) => !driver.available).length} />
+            <InfoTile label="Successful payments" value={payments.filter((payment) => payment.paymentStatus === "SUCCESS").length} />
+            <InfoTile label="Cancelled rides" value={rides.filter((ride) => ride.status === "CANCELLED").length} />
+          </div>
+        </DashboardCard>
 
-      <section className="mt-6">
-        <DashboardCard tone="muted">
-          <div className="eyebrow-label text-[11px] font-semibold text-[var(--color-text-secondary)]">Payment behavior</div>
-          <h3 className="font-display mt-3 text-[30px] font-extrabold leading-tight tracking-[-0.03em] text-white">Automatic settlement flow</h3>
-          <p className="mt-3 max-w-4xl text-sm leading-8 text-[var(--color-text-secondary)]">
-            This backend does not expose separate generate-payment or mark-paid endpoints. Instead,
-            payment generation and successful settlement happen automatically when a driver completes
-            a ride, so the frontend shows those actions as read-only indicators.
+        <DashboardCard tone="light" className="self-start">
+          <div className="text-[11px] font-bold uppercase tracking-[0.26em] text-zinc-500">
+            Account entry points
+          </div>
+          <h3 className="mt-3 text-2xl font-extrabold tracking-tight text-black">
+            Open public rider and driver registration
+          </h3>
+          <p className="mt-2 text-sm leading-6 text-zinc-600">
+            Use the main registration flows to add new riders and drivers without exposing extra admin-only forms in the dashboard.
           </p>
-          <div className="mt-5 flex flex-wrap gap-3">
-            <ActionButton variant="ghost" disabled>
-              Generate payment
-            </ActionButton>
-            <ActionButton variant="ghost" disabled>
-              Mark as paid
-            </ActionButton>
+          <div className="mt-6 flex flex-wrap gap-3">
+            <Link to="/register/rider">
+              <ActionButton variant="secondary">Create rider account</ActionButton>
+            </Link>
+            <Link to="/register/driver">
+              <ActionButton variant="outline">Create driver account</ActionButton>
+            </Link>
           </div>
         </DashboardCard>
       </section>
@@ -124,19 +143,28 @@ export default function AdminDashboard({ session, setSession }) {
         <DriverList drivers={drivers} loading={loading} />
         <RideList
           title="All rides"
-          description="Platform-wide ride history with backend-generated statuses and linked payment IDs."
+          description="Platform-wide ride history and current status."
           rides={rides}
           loading={loading}
           emptyTitle="No rides found"
-          emptyDescription="Create a rider and submit a ride request to populate this table."
+          emptyDescription="Ride records will appear here once trips are created."
         />
         <PaymentList
           payments={payments}
           loading={loading}
           title="All payments"
-          description="All payment rows currently stored in the system."
+          description="Platform payment records."
         />
       </section>
     </AppShell>
+  );
+}
+
+function InfoTile({ label, value }) {
+  return (
+    <div className="rounded-[22px] border border-zinc-200 bg-zinc-50 p-4">
+      <div className="text-[11px] font-bold uppercase tracking-[0.24em] text-zinc-500">{label}</div>
+      <div className="mt-2 text-sm font-semibold text-black">{value}</div>
+    </div>
   );
 }

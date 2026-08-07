@@ -1,21 +1,21 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useToast } from "../../context/ToastContext";
-import { apiRequest, normalizePayload } from "../../lib/api";
+import { normalizePayload } from "../../lib/api";
 import { roleHome, saveSession } from "../../lib/session";
 import ActionButton from "../ActionButton";
 import DashboardCard from "../DashboardCard";
 import FormField from "../FormField";
-
-const inputClassName =
-  "h-12 w-full rounded-2xl border border-zinc-200 bg-zinc-50 px-4 text-sm text-black outline-none transition placeholder:text-zinc-400 focus:border-zinc-900";
+import { Input } from "../ui/input";
+import { Select } from "../ui/select";
 
 export default function AuthForm({
   title,
   description,
   fields,
   submitLabel,
-  endpoint,
+  submittingLabel,
+  action,
   setSession,
   persistSession = false,
   redirectOnSuccess = false,
@@ -25,26 +25,54 @@ export default function AuthForm({
   const navigate = useNavigate();
   const { pushToast } = useToast();
   const [form, setForm] = useState(createInitialForm(fields));
+  const [errors, setErrors] = useState({});
+  const [touched, setTouched] = useState({});
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
-  const isLoginForm = endpoint === "/auth/login";
-  const showCredentialHint =
-    isLoginForm && typeof error === "string" && error.toLowerCase().includes("bad credentials");
+  const [requestError, setRequestError] = useState("");
 
   useEffect(() => {
     setForm(createInitialForm(fields));
-  }, [fields, endpoint]);
+    setErrors({});
+    setTouched({});
+    setRequestError("");
+  }, [fields, title]);
+
+  function updateField(name, value) {
+    setForm((current) => ({ ...current, [name]: value }));
+
+    if (touched[name]) {
+      const field = fields.find((item) => item.name === name);
+      const fieldError = validateField(field, value, { ...form, [name]: value });
+      setErrors((current) => ({ ...current, [name]: fieldError }));
+    }
+  }
+
+  function markFieldTouched(name) {
+    const field = fields.find((item) => item.name === name);
+    const fieldError = validateField(field, form[name], form);
+
+    setTouched((current) => ({ ...current, [name]: true }));
+    setErrors((current) => ({ ...current, [name]: fieldError }));
+  }
 
   async function handleSubmit(event) {
     event.preventDefault();
+
+    const nextErrors = validateForm(fields, form);
+    const hasErrors = Object.values(nextErrors).some(Boolean);
+
+    setErrors(nextErrors);
+    setTouched(Object.fromEntries(fields.map((field) => [field.name, true])));
+    setRequestError("");
+
+    if (hasErrors) {
+      return;
+    }
+
     setLoading(true);
-    setError("");
 
     try {
-      const response = await apiRequest(endpoint, null, {
-        method: "POST",
-        body: normalizePayload(form),
-      });
+      const response = await action(normalizePayload(form));
 
       if (persistSession) {
         saveSession(response);
@@ -52,8 +80,8 @@ export default function AuthForm({
       }
 
       pushToast({
-        title: "Request successful",
-        message: successMessage || `${title} finished successfully.`,
+        title: "Saved successfully",
+        message: successMessage || `${title} completed successfully.`,
         tone: "success",
       });
 
@@ -65,12 +93,14 @@ export default function AuthForm({
         navigate(roleHome(response.role), { replace: true });
       } else if (!persistSession) {
         setForm(createInitialForm(fields));
+        setTouched({});
+        setErrors({});
       }
-    } catch (requestError) {
-      setError(requestError.message);
+    } catch (error) {
+      setRequestError(error.message);
       pushToast({
         title: "Request failed",
-        message: requestError.message,
+        message: error.message,
         tone: "danger",
       });
     } finally {
@@ -80,62 +110,75 @@ export default function AuthForm({
 
   return (
     <DashboardCard tone="light" className="fade-up">
-      <div className="text-[11px] font-bold uppercase tracking-[0.26em] text-zinc-500">Access form</div>
+      <div className="text-[11px] font-bold uppercase tracking-[0.26em] text-zinc-500">
+        Secure access
+      </div>
       <h2 className="mt-3 text-3xl font-extrabold tracking-tight text-black">{title}</h2>
-      <p className="mt-2 text-sm leading-7 text-zinc-600">{description}</p>
+      {description ? <p className="mt-2 text-sm leading-6 text-zinc-600">{description}</p> : null}
 
-      <form className="mt-6 space-y-4" onSubmit={handleSubmit}>
+      <form className="mt-6 space-y-4" onSubmit={handleSubmit} noValidate>
         <div className="grid gap-4 md:grid-cols-2">
-          {fields.map((field) => (
-            <div key={field.name} className={field.fullWidth ? "md:col-span-2" : ""}>
-              <FormField label={field.label}>
-                {field.options ? (
-                  <select
-                    className={inputClassName}
-                    value={form[field.name]}
-                    onChange={(event) =>
-                      setForm((current) => ({ ...current, [field.name]: event.target.value }))
-                    }
-                  >
-                    {field.options.map((option) => (
-                      <option key={option} value={option}>
-                        {option}
-                      </option>
-                    ))}
-                  </select>
-                ) : (
-                  <input
-                    className={inputClassName}
-                    type={field.type || "text"}
-                    placeholder={field.placeholder}
-                    autoComplete={field.type === "password" ? "current-password" : "email"}
-                    value={form[field.name]}
-                    onChange={(event) =>
-                      setForm((current) => ({ ...current, [field.name]: event.target.value }))
-                    }
-                  />
-                )}
-              </FormField>
-            </div>
-          ))}
+          {fields.map((field) => {
+            const error = touched[field.name] ? errors[field.name] : "";
+            const fieldValue = form[field.name];
+
+            return (
+              <div key={field.name} className={field.fullWidth ? "md:col-span-2" : ""}>
+                <FormField
+                  label={field.label}
+                  error={error}
+                  hint={field.description}
+                >
+                  {field.options ? (
+                    <Select
+                      value={fieldValue}
+                      aria-invalid={Boolean(error)}
+                      onChange={(event) => updateField(field.name, event.target.value)}
+                      onBlur={() => markFieldTouched(field.name)}
+                    >
+                      {field.placeholder ? (
+                        <option value="" disabled>
+                          {field.placeholder}
+                        </option>
+                      ) : null}
+                      {field.options.map((option) => (
+                        <option key={option.value ?? option} value={option.value ?? option}>
+                          {option.label ?? option}
+                        </option>
+                      ))}
+                    </Select>
+                  ) : (
+                    <Input
+                      type={field.type || "text"}
+                      inputMode={field.inputMode}
+                      autoComplete={field.autoComplete}
+                      placeholder={field.placeholder}
+                      min={field.min}
+                      max={field.max}
+                      step={field.step}
+                      value={fieldValue}
+                      aria-invalid={Boolean(error)}
+                      onChange={(event) => updateField(field.name, event.target.value)}
+                      onBlur={() => markFieldTouched(field.name)}
+                    />
+                  )}
+                </FormField>
+              </div>
+            );
+          })}
         </div>
 
-        {error ? (
+        {requestError ? (
           <div
             className="rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
             aria-live="polite"
           >
-            {error}
-            {showCredentialHint ? (
-              <div className="mt-2 text-xs font-medium text-red-600">
-                Admin demo login is case-sensitive. Use <span className="font-bold">admin@ridehailing.com</span> and <span className="font-bold">Admin@123</span>.
-              </div>
-            ) : null}
+            {requestError}
           </div>
         ) : null}
 
-        <ActionButton className="w-full" type="submit" variant="secondary" disabled={loading}>
-          {loading ? "Processing..." : submitLabel}
+        <ActionButton className="w-full" type="submit" variant="primary" disabled={loading}>
+          {loading ? submittingLabel || "Saving..." : submitLabel}
         </ActionButton>
       </form>
     </DashboardCard>
@@ -144,4 +187,18 @@ export default function AuthForm({
 
 function createInitialForm(fields) {
   return Object.fromEntries(fields.map((field) => [field.name, field.defaultValue ?? ""]));
+}
+
+function validateForm(fields, values) {
+  return Object.fromEntries(
+    fields.map((field) => [field.name, validateField(field, values[field.name], values)]),
+  );
+}
+
+function validateField(field, value, values) {
+  if (!field?.validate) {
+    return "";
+  }
+
+  return field.validate(value, values) || "";
 }

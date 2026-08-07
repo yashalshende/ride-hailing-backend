@@ -27,6 +27,7 @@ public interface RideRepository extends JpaRepository<Ride, Long> {
                     JOIN drivers d ON d.id = :driverId
                     WHERE r.status = 'REQUESTED'
                       AND d.available = true
+                      AND (d.vehicle_type IS NULL OR r.vehicle_type = d.vehicle_type)
                       AND SQRT(
                             POW((r.pickup_latitude - d.current_latitude) * 111.0, 2) +
                             POW((r.pickup_longitude - d.current_longitude) * 111.0, 2)

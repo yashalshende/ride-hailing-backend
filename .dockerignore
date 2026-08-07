@@ -1,0 +1,8 @@
+target
+runtime
+frontend/dist
+node_modules
+.idea
+.vscode
+*.log
+*.zip

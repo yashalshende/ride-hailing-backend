@@ -1,4 +1,4 @@
-import { Bike, CarFront, CreditCard, ShieldCheck } from "lucide-react";
+import { CarFront, CreditCard, ShieldCheck, UsersRound } from "lucide-react";
 import { Link } from "react-router-dom";
 import ActionButton from "../components/ActionButton";
 import AppShell from "../components/AppShell";
@@ -8,41 +8,51 @@ import StatCard from "../components/StatCard";
 
 const surfaces = [
   {
-    label: "Riders",
-    value: "Profiles",
-    hint: "Create accounts, request rides, and track payment history.",
+    label: "Rider flow",
+    value: "Book rides",
+    hint: "Create, track, and pay for trips.",
     icon: CarFront,
   },
   {
-    label: "Drivers",
-    value: "Dispatch",
-    hint: "Accept nearby requests, update location, and complete rides.",
-    icon: Bike,
+    label: "Driver flow",
+    value: "Manage trips",
+    hint: "Accept nearby requests and complete rides.",
+    icon: UsersRound,
   },
   {
-    label: "Rides",
-    value: "Lifecycle",
-    hint: "Move trips from requested to completed with clear status changes.",
+    label: "Operations",
+    value: "Monitor platform",
+    hint: "Review riders, drivers, rides, and payments.",
     icon: ShieldCheck,
   },
   {
     label: "Payments",
-    value: "Revenue",
-    hint: "Review final fare, transaction reference, and payout status.",
+    value: "Auto-created",
+    hint: "Settlement records are generated on completion.",
     icon: CreditCard,
   },
 ];
 
 export default function LandingPage({ session, setSession }) {
+  const dashboardPath = session
+    ? session.role === "ROLE_ADMIN"
+      ? "/admin"
+      : session.role === "ROLE_DRIVER"
+        ? "/driver"
+        : "/rider"
+    : "/login";
+
   return (
     <AppShell session={session} setSession={setSession}>
       <HeroSection
-        badge="Minimal premium frontend"
-        title="Book rides faster, safer, and smarter."
-        description="A polished ride-hailing control room built on top of your existing Spring Boot backend, with clean role-based screens for riders, drivers, and admin operations."
+        badge="Production-ready ride booking"
+        title="Clean rider, driver, and admin workflows in one platform."
+        description="RIDEGO connects booking, dispatch, trip tracking, and payments through a seamless backend API."
         primaryAction={
-          <Link to={session ? (session.role === "ROLE_ADMIN" ? "/admin" : session.role === "ROLE_DRIVER" ? "/driver" : "/rider") : "/login"}>
-            <ActionButton variant="primary">Open dashboard</ActionButton>
+          <Link to={dashboardPath}>
+            <ActionButton variant="primary">
+              {session ? "Open dashboard" : "Sign in"}
+            </ActionButton>
           </Link>
         }
         secondaryAction={
@@ -51,18 +61,20 @@ export default function LandingPage({ session, setSession }) {
           </Link>
         }
         stats={[
-          { label: "Frontend stack", value: "React", hint: "Vite-powered UI already integrated" },
-          { label: "API port", value: "8080", hint: "Frontend and backend served together" },
-          { label: "Role views", value: "3", hint: "Rider, driver, and admin dashboards" },
+          { label: "Roles", value: "3", hint: "Rider, driver, admin" },
+          { label: "Ride lifecycle", value: "Tracked", hint: "Request to completion" },
+          { label: "Payments", value: "Automatic", hint: "Created after completed rides" },
         ]}
       />
 
       <section className="mt-8 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-        {surfaces.map((surface) => {
+        {surfaces.map((surface, idx) => {
           const Icon = surface.icon;
+          const staggerClass = `stagger-${idx + 1}`;
+
           return (
-            <div key={surface.label} className="relative">
-              <div className="absolute right-5 top-5 rounded-2xl bg-zinc-900 p-3 text-white">
+            <div key={surface.label} className={`relative fade-up ${staggerClass}`}>
+              <div className="absolute right-5 top-5 rounded-2xl bg-zinc-950 p-3 text-white">
                 <Icon className="h-5 w-5" />
               </div>
               <StatCard label={surface.label} value={surface.value} hint={surface.hint} />
@@ -71,58 +83,31 @@ export default function LandingPage({ session, setSession }) {
         })}
       </section>
 
-      <section className="mt-8 grid gap-6 lg:grid-cols-[1.08fr_0.92fr]">
+      <section className="mt-8 grid items-start gap-6 lg:grid-cols-[1.05fr_0.95fr]">
         <DashboardCard tone="light" className="fade-up">
-          <div className="eyebrow-label text-[11px] font-semibold text-zinc-500">Why it works</div>
+          <div className="eyebrow-label text-[11px] font-semibold text-zinc-500">Why RIDEGO works</div>
           <h2 className="font-display mt-3 text-[32px] font-extrabold leading-tight tracking-[-0.035em] text-black">
-            A cleaner frontend without changing your backend structure.
+            Built for the full ride lifecycle.
           </h2>
-          <p className="mt-3 max-w-3xl text-sm leading-8 text-zinc-600">
-            This UI stays aligned with the backend routes that already exist. Riders create rides,
-            drivers accept and complete them, and payments appear automatically when the trip closes.
+          <p className="mt-3 max-w-3xl text-sm leading-7 text-zinc-600">
+            RIDEGO stays minimal and focused while preserving the complete platform flow for authentication, booking, dispatch, ride status, and payments.
           </p>
           <div className="mt-6 grid gap-4 md:grid-cols-3">
-            <FeaturePoint
-              title="Role-based flow"
-              text="Each screen is focused so you can demo functionality clearly to your professor."
-            />
-            <FeaturePoint
-              title="Meaningful motion"
-              text="Animations reinforce live dispatch behavior instead of acting like decoration."
-            />
-            <FeaturePoint
-              title="Responsive layout"
-              text="Cards, forms, and tables stay usable on desktop and mobile widths."
-            />
+            <FeaturePoint title="Book quickly" text="Enter route details, choose a vehicle, and submit the trip." />
+            <FeaturePoint title="Dispatch clearly" text="Drivers update location, accept requests, and complete rides." />
+            <FeaturePoint title="Track performance" text="Admins can review platform activity from a single view." />
           </div>
         </DashboardCard>
 
-        <DashboardCard tone="muted" className="fade-up">
-          <div className="eyebrow-label text-[11px] font-semibold text-[var(--color-text-secondary)]">Quick start</div>
+        <DashboardCard tone="muted" className="fade-up self-start">
+          <div className="eyebrow-label text-[11px] font-semibold text-zinc-300">Get started</div>
           <h2 className="font-display mt-3 text-[30px] font-extrabold leading-tight tracking-[-0.03em] text-white">
-            Choose your entry point
+            Choose your entry point.
           </h2>
           <div className="mt-5 space-y-4">
-            <AccessTile
-              title="Login"
-              text="Sign in with admin or any rider/driver account already registered in the database."
-              to="/login"
-            />
-            <AccessTile
-              title="Register rider"
-              text="Create a rider and start testing ride creation immediately."
-              to="/register/rider"
-            />
-            <AccessTile
-              title="Register driver"
-              text="Create a driver profile with location and vehicle details for dispatch testing."
-              to="/register/driver"
-            />
-            <AccessTile
-              title="Admin login"
-              text="Jump straight to the admin sign-in for riders, drivers, rides, and payments."
-              to="/login?switchRole=ROLE_ADMIN"
-            />
+            <AccessTile title="Sign in" text="Open the dashboard for your account." to="/login" />
+            <AccessTile title="Rider registration" text="Create a rider profile and book trips." to="/register/rider" />
+            <AccessTile title="Driver registration" text="Create a driver profile and go online." to="/register/driver" />
           </div>
         </DashboardCard>
       </section>
@@ -134,7 +119,7 @@ function FeaturePoint({ title, text }) {
   return (
     <div className="rounded-[22px] border border-zinc-200 bg-zinc-50 p-4">
       <div className="text-sm font-bold text-black">{title}</div>
-      <div className="mt-2 text-sm leading-7 text-zinc-600">{text}</div>
+      <div className="mt-2 text-sm leading-6 text-zinc-600">{text}</div>
     </div>
   );
 }
@@ -143,10 +128,10 @@ function AccessTile({ title, text, to }) {
   return (
     <Link
       to={to}
-      className="block rounded-[22px] border border-[var(--color-border-dark)] bg-white/4 p-4 transition hover:border-[rgba(46,219,147,0.24)] hover:bg-white/8 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--color-bg)]"
+      className="block rounded-[22px] border border-white/10 bg-white/4 p-4 transition hover:border-[rgba(151,194,77,0.24)] hover:bg-white/8 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--color-bg)]"
     >
       <div className="text-base font-bold text-white">{title}</div>
-      <div className="mt-2 text-sm leading-7 text-[var(--color-text-secondary)]">{text}</div>
+      <div className="mt-2 text-sm leading-6 text-zinc-200">{text}</div>
     </Link>
   );
 }

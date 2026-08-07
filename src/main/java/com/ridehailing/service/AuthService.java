@@ -77,6 +77,7 @@ public class AuthService {
         driver.setUser(savedUser);
         driver.setVehicleNo(request.vehicleNo());
         driver.setLicenseNo(request.licenseNo());
+        driver.setVehicleType(request.vehicleType());
         driver.setCurrentLatitude(request.currentLatitude());
         driver.setCurrentLongitude(request.currentLongitude());
         driver.setServiceRadiusKm(request.serviceRadiusKm());

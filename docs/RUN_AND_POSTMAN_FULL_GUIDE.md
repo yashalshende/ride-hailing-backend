@@ -33,7 +33,7 @@ The project currently uses these values in [application.properties](/D:/CRT-Proj
 ```properties
 spring.datasource.url=jdbc:mysql://localhost:3306/ride_hailing_app_db?createDatabaseIfNotExist=true
 spring.datasource.username=root
-spring.datasource.password=
+spring.datasource.password=Hatma123@#$
 server.port=8080
 app.jwt.secret=please-change-this-secret-key-before-production-ride-hailing-app-2026
 app.jwt.expiration-ms=86400000
@@ -79,6 +79,12 @@ Example:
 ```properties
 spring.datasource.username=root
 spring.datasource.password=your_password_here
+```
+
+If your MySQL setup uses newer authentication defaults and you see `Public Key Retrieval is not allowed`, make sure the JDBC URL includes:
+
+```properties
+allowPublicKeyRetrieval=true
 ```
 
 ## 7. Optional database creation
@@ -263,6 +269,7 @@ Body:
   "password": "secret123",
   "vehicleNo": "MH31AB1234",
   "licenseNo": "LIC-778899",
+  "vehicleType": "MINI",
   "currentLatitude": 21.1458,
   "currentLongitude": 79.0882,
   "serviceRadiusKm": 8
@@ -325,6 +332,7 @@ Body:
   "pickupLongitude": 79.0601,
   "dropLatitude": 21.1463,
   "dropLongitude": 79.0889,
+  "vehicleType": "MINI",
   "estimatedDistanceKm": 9.5,
   "estimatedDurationMinutes": 22
 }

@@ -2,23 +2,24 @@
 @import "tailwindcss";
 
 :root {
-  color-scheme: dark;
+  color-scheme: light;
   --font-body: "Inter", "Segoe UI", sans-serif;
   --font-display: "Inter Tight", "Inter", "Segoe UI", sans-serif;
-  --color-bg: #0a0b0d;
-  --color-surface: #14161a;
-  --color-surface-hover: #1c1f24;
-  --color-surface-strong: #101215;
-  --color-card-light: #fbfcfd;
-  --color-border-dark: rgba(255, 255, 255, 0.08);
-  --color-border-light: #e6e8eb;
-  --color-accent: #2edb93;
-  --color-accent-strong: #24c783;
-  --color-warn: #f2b64e;
-  --color-text: #f4f7fa;
-  --color-text-secondary: #a0a7b3;
-  --color-text-disabled: #7f8792;
-  --radius-card: 28px;
+  --color-bg: #f4f4f1;
+  --color-surface: #161616;
+  --color-surface-hover: #222222;
+  --color-surface-strong: #0f0f10;
+  --color-card-light: #ffffff;
+  --color-border-dark: rgba(255, 255, 255, 0.1);
+  --color-border-light: #e5e7eb;
+  --color-accent: #97c24d;
+  --color-accent-strong: #88b53f;
+  --color-accent-foreground: #111111;
+  --color-ring: #97c24d;
+  --color-text: #111111;
+  --color-text-secondary: #666b74;
+  --color-text-disabled: #9197a1;
+  --radius-card: 24px;
 }
 
 * {
@@ -35,9 +36,9 @@ body {
   font-family: var(--font-body);
   color: var(--color-text);
   background:
-    radial-gradient(circle at top left, rgba(46, 219, 147, 0.11), transparent 28%),
-    radial-gradient(circle at 85% 12%, rgba(79, 139, 255, 0.08), transparent 24%),
-    linear-gradient(180deg, #07080a 0%, #0a0b0d 48%, #060709 100%);
+    radial-gradient(circle at top left, rgba(151, 194, 77, 0.08), transparent 22%),
+    radial-gradient(circle at 85% 10%, rgba(17, 17, 17, 0.05), transparent 26%),
+    linear-gradient(180deg, #f8f8f5 0%, #f4f4f1 48%, #efefea 100%);
   background-attachment: fixed;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
@@ -60,8 +61,8 @@ select {
 }
 
 ::selection {
-  background: rgba(46, 219, 147, 0.28);
-  color: white;
+  background: rgba(151, 194, 77, 0.26);
+  color: #111111;
 }
 
 .font-display {
@@ -83,24 +84,24 @@ select {
   position: fixed;
   inset: 0;
   background:
-    linear-gradient(rgba(255, 255, 255, 0.018) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.018) 1px, transparent 1px);
-  background-size: 80px 80px;
-  mask-image: radial-gradient(circle at center, black 25%, transparent 88%);
+    linear-gradient(rgba(17, 17, 17, 0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(17, 17, 17, 0.025) 1px, transparent 1px);
+  background-size: 72px 72px;
+  mask-image: radial-gradient(circle at center, black 28%, transparent 90%);
   pointer-events: none;
   z-index: -2;
 }
 
 .dashboard-card {
   transition:
-    transform 220ms ease,
-    box-shadow 220ms ease,
-    border-color 220ms ease,
-    background-color 220ms ease;
+    transform 180ms ease,
+    box-shadow 180ms ease,
+    border-color 180ms ease,
+    background-color 180ms ease;
 }
 
 .dashboard-card:hover {
-  transform: translateY(-4px);
+  transform: translateY(-2px);
 }
 
 .fade-up {
@@ -109,6 +110,17 @@ select {
 
 .fade-up-delay {
   animation: fadeUp 800ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+/* Stagger delays — apply to consecutive .fade-up children */
+.stagger-1 { animation-delay: 80ms; }
+.stagger-2 { animation-delay: 160ms; }
+.stagger-3 { animation-delay: 240ms; }
+.stagger-4 { animation-delay: 320ms; }
+.stagger-5 { animation-delay: 400ms; }
+
+.slide-in {
+  animation: slideIn 500ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
 
 .toast-pop {
@@ -144,26 +156,12 @@ select {
   inset: 0;
   background:
     radial-gradient(circle at 15% 24%, rgba(255, 255, 255, 0.06), transparent 18%),
-    radial-gradient(circle at 80% 78%, rgba(46, 219, 147, 0.12), transparent 18%);
+    radial-gradient(circle at 80% 78%, rgba(151, 194, 77, 0.1), transparent 18%);
   pointer-events: none;
 }
 
-.scan-sweep {
-  animation: scanSweep 5.8s ease-in-out infinite;
-}
-
-.route-dashes {
-  stroke-dasharray: 10 12;
-  animation: routeShift 13s linear infinite;
-}
-
-.route-pulse {
-  animation: routePulse 3.2s ease-out infinite;
-  transform-origin: center;
-}
-
-.vehicle-drift {
-  animation: vehicleDrift 6.8s ease-in-out infinite;
+.subtle-float {
+  animation: subtleFloat 5.6s ease-in-out infinite;
 }
 
 .loading-shimmer {
@@ -179,7 +177,7 @@ select {
   background: linear-gradient(
     90deg,
     transparent 0%,
-    rgba(255, 255, 255, 0.12) 50%,
+    rgba(17, 17, 17, 0.05) 50%,
     transparent 100%
   );
   animation: shimmer 1.5s ease-in-out infinite;
@@ -209,6 +207,18 @@ select {
   }
 }
 
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateX(-12px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
 @keyframes toastPop {
   from {
     opacity: 0;
@@ -221,62 +231,14 @@ select {
   }
 }
 
-@keyframes scanSweep {
-  0%,
-  12% {
-    transform: translateX(-120%);
-    opacity: 0;
-  }
-
-  25% {
-    opacity: 0.8;
-  }
-
-  70% {
-    opacity: 0.7;
-  }
-
-  100% {
-    transform: translateX(180%);
-    opacity: 0;
-  }
-}
-
-@keyframes routeShift {
-  from {
-    stroke-dashoffset: 0;
-  }
-
-  to {
-    stroke-dashoffset: -220;
-  }
-}
-
-@keyframes routePulse {
-  0% {
-    opacity: 0.7;
-    transform: scale(0.7);
-  }
-
-  70% {
-    opacity: 0;
-    transform: scale(1.8);
-  }
-
-  100% {
-    opacity: 0;
-    transform: scale(2);
-  }
-}
-
-@keyframes vehicleDrift {
+@keyframes subtleFloat {
   0%,
   100% {
     transform: translateY(0);
   }
 
   50% {
-    transform: translateY(-5px);
+    transform: translateY(-4px);
   }
 }
 
@@ -306,11 +268,9 @@ select {
 
   .fade-up,
   .fade-up-delay,
+  .slide-in,
   .toast-pop,
-  .scan-sweep,
-  .route-dashes,
-  .route-pulse,
-  .vehicle-drift,
+  .subtle-float,
   .loading-shimmer::after,
   .loading-dots span {
     animation: none !important;

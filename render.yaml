@@ -1,0 +1,37 @@
+services:
+  - type: web
+    name: ridego
+    runtime: java
+    plan: free
+    buildCommand: "./mvnw clean package -DskipTests"
+    startCommand: "java -jar target/ride-hailing-backend-0.0.1-SNAPSHOT.jar"
+    healthCheckPath: /
+    envVars:
+      - key: PORT
+        value: 8080
+      - key: DB_URL
+        sync: false
+      - key: DB_USERNAME
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: JWT_EXPIRATION_MS
+        value: 86400000
+      - key: JPA_DDL_AUTO
+        value: update
+      - key: JPA_SHOW_SQL
+        value: "false"
+      - key: APP_CORS_ALLOWED_ORIGIN_PATTERNS
+        value: "*"
+      - key: APP_ADMIN_BOOTSTRAP
+        value: "true"
+      - key: APP_ADMIN_NAME
+        value: "Project Admin"
+      - key: APP_ADMIN_EMAIL
+        value: "admin@ridego.com"
+      - key: APP_ADMIN_PHONE
+        value: "9999999999"
+      - key: APP_ADMIN_PASSWORD
+        sync: false

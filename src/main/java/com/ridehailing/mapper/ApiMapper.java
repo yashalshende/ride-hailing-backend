@@ -46,6 +46,7 @@ public class ApiMapper {
                 driver.getUser().getEmail(),
                 driver.getUser().getPhone(),
                 driver.getVehicleNo(),
+                driver.getVehicleType(),
                 driver.getLicenseNo(),
                 driver.isAvailable(),
                 driver.getCurrentLatitude(),
@@ -75,6 +76,7 @@ public class ApiMapper {
                 ride.getPickupLongitude(),
                 ride.getDropLatitude(),
                 ride.getDropLongitude(),
+                ride.getVehicleType(),
                 ride.getEstimatedDistanceKm(),
                 ride.getEstimatedDurationMinutes(),
                 ride.getActualDistanceKm(),
@@ -89,6 +91,7 @@ public class ApiMapper {
                 ride.getRider().getUser().getName(),
                 ride.getDriver() != null ? ride.getDriver().getId() : null,
                 ride.getDriver() != null ? ride.getDriver().getUser().getName() : null,
+                ride.getDriver() != null ? ride.getDriver().getVehicleType() : null,
                 ride.getDriver() != null ? ride.getDriver().getVehicleNo() : null,
                 ride.getPayment() != null ? ride.getPayment().getId() : null
         );

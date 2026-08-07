@@ -1,7 +1,8 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Navigate, Route, Routes } from "react-router-dom";
+import ProtectedRoute from "./components/ProtectedRoute";
 import { ToastProvider } from "./context/ToastContext";
-import { getSession } from "./lib/session";
+import { getSession, SESSION_KEY } from "./lib/session";
 import AdminDashboard from "./pages/AdminDashboard";
 import DriverDashboard from "./pages/DriverDashboard";
 import LandingPage from "./pages/LandingPage";
@@ -12,6 +13,17 @@ import RiderDashboard from "./pages/RiderDashboard";
 
 export default function App() {
   const [session, setSession] = useState(() => getSession());
+
+  useEffect(() => {
+    function syncSession(event) {
+      if (event.key === SESSION_KEY) {
+        setSession(getSession());
+      }
+    }
+
+    window.addEventListener("storage", syncSession);
+    return () => window.removeEventListener("storage", syncSession);
+  }, []);
 
   return (
     <ToastProvider>
@@ -28,15 +40,27 @@ export default function App() {
         />
         <Route
           path="/rider"
-          element={<RiderDashboard session={session} setSession={setSession} />}
+          element={
+            <ProtectedRoute session={session} role="ROLE_RIDER">
+              <RiderDashboard session={session} setSession={setSession} />
+            </ProtectedRoute>
+          }
         />
         <Route
           path="/driver"
-          element={<DriverDashboard session={session} setSession={setSession} />}
+          element={
+            <ProtectedRoute session={session} role="ROLE_DRIVER">
+              <DriverDashboard session={session} setSession={setSession} />
+            </ProtectedRoute>
+          }
         />
         <Route
           path="/admin"
-          element={<AdminDashboard session={session} setSession={setSession} />}
+          element={
+            <ProtectedRoute session={session} role="ROLE_ADMIN">
+              <AdminDashboard session={session} setSession={setSession} />
+            </ProtectedRoute>
+          }
         />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>

@@ -59,6 +59,7 @@ Save the returned `accessToken` as `riderToken`.
   "password": "secret123",
   "vehicleNo": "MH31AB1234",
   "licenseNo": "LIC-778899",
+  "vehicleType": "MINI",
   "currentLatitude": 21.1458,
   "currentLongitude": 79.0882,
   "serviceRadiusKm": 8
@@ -107,6 +108,7 @@ Save the returned `accessToken` as `driverToken`.
   "pickupLongitude": 79.0601,
   "dropLatitude": 21.1463,
   "dropLongitude": 79.0889,
+  "vehicleType": "MINI",
   "estimatedDistanceKm": 9.5,
   "estimatedDurationMinutes": 22
 }

@@ -1,13 +1,19 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
-import path from "node:path";
+import { resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 
-export default defineConfig({
+const __dirname = fileURLToPath(new URL(".", import.meta.url));
+
+export default defineConfig(({ mode }) => ({
   plugins: [react(), tailwindcss()],
-  root: path.resolve(__dirname),
+  root: resolve(__dirname),
   build: {
-    outDir: path.resolve(__dirname, "../src/main/resources/static"),
+    outDir:
+      mode === "static"
+        ? resolve(__dirname, "dist")
+        : resolve(__dirname, "../src/main/resources/static"),
     emptyOutDir: true,
   },
-});
+}));

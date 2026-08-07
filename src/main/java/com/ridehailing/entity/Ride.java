@@ -1,6 +1,7 @@
 package com.ridehailing.entity;
 
 import com.ridehailing.enums.RideStatus;
+import com.ridehailing.enums.VehicleType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -52,6 +53,9 @@ public class Ride {
 
     @Column(nullable = false)
     private int estimatedDurationMinutes;
+
+    @Enumerated(EnumType.STRING)
+    private VehicleType vehicleType;
 
     private Double actualDistanceKm;
 

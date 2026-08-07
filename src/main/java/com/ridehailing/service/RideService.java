@@ -51,6 +51,7 @@ public class RideService {
         ride.setPickupLongitude(request.pickupLongitude());
         ride.setDropLatitude(request.dropLatitude());
         ride.setDropLongitude(request.dropLongitude());
+        ride.setVehicleType(request.vehicleType());
         ride.setEstimatedDistanceKm(request.estimatedDistanceKm());
         ride.setEstimatedDurationMinutes(request.estimatedDurationMinutes());
         ride.setStatus(RideStatus.REQUESTED);
@@ -85,6 +86,11 @@ public class RideService {
         }
         if (rideRepository.existsByDriverIdAndStatusIn(driver.getId(), DRIVER_ACTIVE_RIDE_STATUSES)) {
             throw new BusinessException("Driver is already handling another active ride");
+        }
+        if (driver.getVehicleType() != null
+                && ride.getVehicleType() != null
+                && driver.getVehicleType() != ride.getVehicleType()) {
+            throw new BusinessException("Driver vehicle type does not match the requested ride type");
         }
 
         boolean rideIsWithinRadius = rideRepository.findNearbyRequestedRidesForDriver(driver.getId()).stream()

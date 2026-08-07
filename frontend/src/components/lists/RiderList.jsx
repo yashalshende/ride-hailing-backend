@@ -4,11 +4,11 @@ export default function RiderList({ riders, loading }) {
   return (
     <DataTable
       title="All riders"
-      description="Registered rider accounts available to the admin dashboard."
+      description="Registered rider accounts."
       rows={riders}
       loading={loading}
       emptyTitle="No riders found"
-      emptyDescription="Create a rider account to populate this list."
+      emptyDescription="Rider records will appear here after registration."
       columns={[
         { header: "Rider ID", render: (rider) => rider.id },
         { header: "User ID", render: (rider) => rider.userId },

@@ -1,4 +1,6 @@
 package com.ridehailing.dto.driver;
 
-public record UpdateAvailabilityRequest(boolean available) {
+import jakarta.validation.constraints.NotNull;
+
+public record UpdateAvailabilityRequest(@NotNull Boolean available) {
 }

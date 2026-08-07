@@ -1,11 +1,14 @@
 {
   "name": "ride-hailing-backend",
   "version": "1.0.0",
-  "description": "Ride-hailing backend with an integrated frontend control room.",
+  "type": "module",
+  "description": "RIDEGO - Ride-hailing platform with an integrated frontend for riders, drivers, and admins.",
   "scripts": {
     "dev": "vite --config frontend/vite.config.js",
     "build": "vite build --config frontend/vite.config.js",
-    "preview": "vite preview --config frontend/vite.config.js"
+    "build:static": "vite build --mode static --config frontend/vite.config.js",
+    "preview": "vite preview --config frontend/vite.config.js",
+    "preview:static": "vite preview --mode static --config frontend/vite.config.js"
   },
   "keywords": [],
   "author": "",

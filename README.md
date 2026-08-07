@@ -1,50 +1,25 @@
-# Ride-Hailing Backend
+# Ride-Hailing Platform
 
-## Demo Login Credentials
+This project is a Spring Boot ride-hailing backend with a React frontend for riders, drivers, and admins. The frontend is now cleaned up for deployment while keeping the existing API contracts, ride lifecycle logic, and payment flow intact.
 
-- Admin
-  - Email: `admin@ridehailing.com`
-  - Password: `Admin@123`
-- Rider
-  - Email: `demo.rider@ridehailing.com`
-  - Password: `Rider@123`
-- Driver
-  - Email: `demo.driver@ridehailing.com`
-  - Password: `Driver@123`
+## Core flows
 
-This project is a Spring Boot ride-hailing platform with an integrated React frontend. It includes JWT authentication, role-based access for riders, drivers, and admin users, ride state-machine rules, location-based ride discovery for drivers, automatic payment creation when a ride is completed, and a polished dashboard-style UI served directly by the backend.
+- Rider registration, sign-in, ride booking, status tracking, cancellation, and payment history
+- Driver registration, sign-in, location updates, availability toggles, nearby ride discovery, ride acceptance, ride start, and ride completion
+- Admin monitoring for riders, drivers, rides, and payments
+- JWT authentication and role-based authorization
+- Automatic payment creation after ride completion
 
-## What the app supports
-
-- Integrated frontend served from the same Spring Boot app on `http://localhost:8080`
-- Landing page plus rider, driver, and admin dashboards
-- Rider registration and login
-- Driver registration and login
-- Admin dashboard access
-- JWT-protected APIs
-- Role-based authorization
-- Driver profile, availability, and live location updates
-- Rider ride booking with pickup/drop coordinates
-- Ride lifecycle: `REQUESTED -> ACCEPTED -> ONGOING -> COMPLETED` or `CANCELLED`
-- Business validation so only the correct actor can move a ride forward
-- Driver nearby ride discovery using service-radius matching
-- Automatic fare calculation and payment creation on completion
-- Rider/driver ride history
-- Rider/driver payment history
-
-## Tech stack
+## Stack
 
 ### Backend
 
 - Java 21
 - Spring Boot 3.5.3
 - Spring Security
-- JWT (`jjwt`)
 - Spring Data JPA
-- Spring Validation
 - MySQL
 - Maven
-- Lombok
 
 ### Frontend
 
@@ -53,158 +28,159 @@ This project is a Spring Boot ride-hailing platform with an integrated React fro
 - Vite 8
 - Tailwind CSS 4
 - Lucide React
-- clsx
-- class-variance-authority
-- tailwind-merge
 
-## Frontend architecture
+## Frontend structure
 
-- `frontend/src/main.jsx`: bootstraps the React app with `HashRouter`
-- `frontend/src/App.jsx`: defines the frontend routes and shared session state
-- `frontend/src/lib/api.js`: central fetch helper used for all backend API calls
-- `frontend/src/lib/session.js`: stores JWT session data in `localStorage`
-- `frontend/src/pages/`: page-level screens for landing, login, rider, driver, and admin
-- `frontend/src/components/`: reusable UI pieces such as navbar, hero, cards, lists, forms, and buttons
-- `frontend/vite.config.js`: builds the frontend into `src/main/resources/static`
-- `src/main/resources/static/`: compiled frontend assets served by Spring Boot
+- `frontend/src/main.jsx`: boots the app with `BrowserRouter`
+- `frontend/src/App.jsx`: route definitions and shared session state
+- `frontend/src/lib/api.js`: central API request helper
+- `frontend/src/lib/session.js`: local session persistence
+- `frontend/src/pages/`: landing, auth, rider, driver, and admin screens
+- `frontend/src/components/`: shared UI, lists, cards, and forms
+- `frontend/vite.config.js`: dual build output for Spring integration and static hosting
 
-## Recent frontend changes
+## Environment variables
 
-- Added a React frontend that is bundled into Spring Boot static resources
-- Introduced a premium dark UI with a consistent green accent system
-- Added a responsive navbar with rider, driver, and admin navigation
-- Added a structured landing page with hero section, live route card, and stat cards
-- Split the frontend into reusable components, pages, lists, and forms
-- Added rider, driver, and admin dashboards without changing backend APIs
-- Added loading states, toast feedback, and improved accessibility focus states
-- Improved typography using `Inter` and `Inter Tight`
-- Added reduced-motion handling for users who prefer less animation
+### Frontend
 
-## Domain model
+Create `frontend/.env` from `frontend/.env.example`.
 
-- `UserAccount`: shared login identity with role and hashed password
-- `Rider`: rider profile linked to a user account
-- `Driver`: driver profile linked to a user account, including vehicle, license, availability, coordinates, and service radius
-- `Ride`: ride request and its lifecycle timestamps
-- `Payment`: one-to-one payment created after completion
-
-## Main business rules
-
-- A rider can have only one active ride at a time.
-- A ride starts as `REQUESTED` and has no driver yet.
-- Only a logged-in driver can accept a ride.
-- A driver can accept only rides inside the driver's service radius.
-- A driver must be available and must not already have another active ride before accepting.
-- Only the assigned driver can start or complete a ride.
-- A ride must be `ACCEPTED` before it can become `ONGOING`.
-- A ride must be `ONGOING` before it can become `COMPLETED`.
-- Completing a ride calculates fare and creates a payment record.
-- Riders can cancel only their own non-ongoing, non-completed rides.
-
-## Security model
-
-- Public endpoints:
-  - `GET /`
-  - `GET /index.html`
-  - `GET /assets/**`
-  - `POST /auth/register/rider`
-  - `POST /auth/register/driver`
-  - `POST /auth/login`
-- Rider-only endpoints:
-  - `GET /riders/me`
-  - `GET /riders/me/rides`
-  - `POST /rides`
-  - `PATCH /rides/{id}/cancel`
-- Driver-only endpoints:
-  - `GET /drivers/me`
-  - `GET /drivers/me/rides`
-  - `GET /drivers/me/nearby-requests`
-  - `PATCH /drivers/me/location`
-  - `PATCH /drivers/me/availability`
-  - `PATCH /rides/{id}/accept`
-  - `PATCH /rides/{id}/start`
-  - `PATCH /rides/{id}/complete`
-- Authenticated endpoints:
-  - `GET /auth/me`
-  - `GET /rides/{id}`
-  - `GET /payments/my`
-  - `GET /payments/ride/{rideId}`
-- Admin-only endpoints exist for full rider/driver/ride/payment listing, but no public admin registration endpoint is exposed by default.
-
-## Fare calculation
-
-The payment module uses:
-
-```text
-fare = 50 + (distanceKm * 12) + (durationMinutes * 2.5)
+```env
+VITE_API_BASE_URL=
 ```
 
-The final fare is rounded to 2 decimal places and stored on both the ride and payment record.
+- Leave it empty when the frontend is served by Spring Boot on the same domain.
+- Set it to your backend origin when the frontend is deployed separately, for example `https://api.example.com`.
 
-## Nearby ride discovery
+### Backend
 
-Drivers can call `GET /drivers/me/nearby-requests` to see only `REQUESTED` rides within their own service radius. The repository uses a simple coordinate-distance approximation in SQL so that the filtering happens at the database level.
+Important backend environment variables:
+
+```env
+DB_URL=jdbc:mysql://localhost:3306/ride_hailing_app_db?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+DB_USERNAME=root
+DB_PASSWORD=your_password
+JWT_SECRET=your_base64_secret
+APP_CORS_ALLOWED_ORIGIN_PATTERNS=http://localhost:3000,http://127.0.0.1:3000,http://localhost:5173,http://127.0.0.1:5173
+```
+
+When the frontend is hosted on Vercel, Netlify, or Render, set `APP_CORS_ALLOWED_ORIGIN_PATTERNS` to your deployed frontend domain or domains.
 
 ## Run locally
 
-1. Make sure MySQL is running.
-2. Update `src/main/resources/application.properties` if your database username/password is different.
-3. Use a fresh database or let MySQL create the new one automatically.
-4. Install frontend dependencies if needed:
+1. Install frontend dependencies:
 
 ```powershell
 npm install
 ```
 
-5. Build the frontend:
+2. Make sure MySQL is running and configured for the backend.
+
+3. Build the integrated frontend bundle for Spring Boot:
 
 ```powershell
 npm run build
 ```
 
-6. Run the full app:
+4. Start the backend:
 
 ```powershell
 .\mvnw.cmd spring-boot:run
 ```
 
-The backend and frontend are then both available at:
+5. Open the app:
 
 ```text
 http://localhost:8080
 ```
 
-Default database:
+## Static frontend deployment
 
-```properties
-spring.datasource.url=jdbc:mysql://localhost:3306/ride_hailing_app_db?createDatabaseIfNotExist=true
+Use this when deploying the frontend separately from the backend.
+
+1. Set `VITE_API_BASE_URL` to the deployed backend origin.
+2. Build the static frontend:
+
+```powershell
+npm run build:static
 ```
 
-## Important migration note
+3. Publish the `frontend/dist` directory.
+4. Configure the backend CORS origins with `APP_CORS_ALLOWED_ORIGIN_PATTERNS`.
 
-This upgraded app changes the schema significantly from the earlier CRUD version. If you previously ran the old project, start with a fresh database or drop the old ride-hailing tables before launching this version.
+### Netlify
 
-## Quick test flow
+- Build command: `npm run build:static`
+- Publish directory: `frontend/dist`
+- `netlify.toml` and `frontend/public/_redirects` already provide SPA routing support
+
+### Vercel
+
+- Build command: `npm run build:static`
+- Output directory: `frontend/dist`
+- `vercel.json` already provides SPA rewrite support
+
+### Render Static Site
+
+- Build command: `npm run build:static`
+- Publish directory: `frontend/dist`
+- Add a rewrite rule from `/*` to `/index.html`
+
+## Spring Boot deployment
+
+If you are deploying the full stack together, keep using:
+
+```powershell
+npm run build
+```
+
+That writes the frontend bundle into `src/main/resources/static`, and the Spring Boot app serves the same production UI.
+
+## Frontend routes
+
+- `/`
+- `/login`
+- `/register/rider`
+- `/register/driver`
+- `/rider`
+- `/driver`
+- `/admin`
+
+The backend now forwards these routes to `index.html`, so direct refreshes work with `BrowserRouter`.
+
+## Docker deployment
+
+The project now includes a multi-stage `Dockerfile` that follows the same builder/runtime structure your professor shared.
+
+Build the image:
+
+```powershell
+docker build -t ride-hailing-backend .
+```
+
+Run the container:
+
+```powershell
+docker run -p 8080:8080 `
+  -e DB_URL="jdbc:mysql://host.docker.internal:3306/ride_hailing_app_db?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC" `
+  -e DB_USERNAME="root" `
+  -e DB_PASSWORD="your_password" `
+  -e JWT_SECRET="your_base64_secret" `
+  ride-hailing-backend
+```
+
+Notes:
+
+- The Maven build now installs Node, runs `npm ci`, and builds the React frontend automatically inside the Docker build.
+- The application now honors `PORT` first, then `SERVER_PORT`, which is important for container platforms such as Render.
+
+## Quick validation flow
 
 1. Register a rider.
-2. Register a driver with coordinates and service radius.
-3. Login as rider from the UI or API and create a ride.
-4. Login as driver from the UI or API and fetch nearby requests.
-5. Accept the ride.
-6. Start the ride.
-7. Complete the ride with actual distance, duration, and payment method.
-8. Fetch the payment using `GET /payments/ride/{rideId}` or view it in the dashboard.
+2. Register a driver with a service radius and valid coordinates.
+3. Sign in as the rider and create a ride.
+4. Sign in as the driver and accept the nearby request.
+5. Start and complete the ride.
+6. Verify that a payment record appears automatically.
 
-## Frontend pages
-
-- `/`: landing page with overview cards and live route showcase
-- `/login`: login screen
-- `/register/rider`: rider registration screen
-- `/register/driver`: driver registration screen
-- `/rider`: rider dashboard for booking and tracking rides
-- `/driver`: driver dashboard for accepting and completing rides
-- `/admin`: admin dashboard for riders, drivers, rides, and payments
-
-Detailed request examples are in [docs/API_TESTING_WITH_POSTMAN.md](/D:/CRT-Project%20(Ride-Hailing)/ride-hailing-backend/docs/API_TESTING_WITH_POSTMAN.md).
-
-For a full setup plus Postman walkthrough, use [docs/RUN_AND_POSTMAN_FULL_GUIDE.md](/D:/CRT-Project%20(Ride-Hailing)/ride-hailing-backend/docs/RUN_AND_POSTMAN_FULL_GUIDE.md).
+Detailed API examples are in [docs/API_TESTING_WITH_POSTMAN.md](/D:/CRT-Project%20(Ride-Hailing)/ride-hailing-backend/docs/API_TESTING_WITH_POSTMAN.md) and [docs/RUN_AND_POSTMAN_FULL_GUIDE.md](/D:/CRT-Project%20(Ride-Hailing)/ride-hailing-backend/docs/RUN_AND_POSTMAN_FULL_GUIDE.md).

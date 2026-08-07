@@ -1,5 +1,7 @@
 package com.ridehailing.dto.driver;
 
+import com.ridehailing.enums.VehicleType;
+
 public record DriverResponse(
         Long id,
         Long userId,
@@ -7,6 +9,7 @@ public record DriverResponse(
         String email,
         String phone,
         String vehicleNo,
+        VehicleType vehicleType,
         String licenseNo,
         boolean available,
         double currentLatitude,

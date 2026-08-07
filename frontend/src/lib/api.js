@@ -1,4 +1,4 @@
-const API_BASE = import.meta.env.VITE_API_BASE_URL ?? "";
+const API_BASE = (import.meta.env.VITE_API_BASE_URL ?? "").trim().replace(/\/+$/, "");
 
 const NUMERIC_FIELDS = new Set([
   "currentLatitude",
@@ -34,11 +34,17 @@ export async function apiRequest(path, token, options = {}) {
     requestHeaders.Authorization = `Bearer ${token}`;
   }
 
-  const response = await fetch(`${API_BASE}${path}`, {
-    ...rest,
-    headers: requestHeaders,
-    body: requestBody,
-  });
+  let response;
+
+  try {
+    response = await fetch(buildApiUrl(path), {
+      ...rest,
+      headers: requestHeaders,
+      body: requestBody,
+    });
+  } catch {
+    throw new Error("Unable to reach the server. Check your API base URL and network connection.");
+  }
 
   const text = await response.text();
   const data = text ? safeJson(text) : null;
@@ -72,6 +78,14 @@ function normalizeValue(key, value) {
   }
 
   return trimmed;
+}
+
+function buildApiUrl(path) {
+  if (!API_BASE) {
+    return path;
+  }
+
+  return `${API_BASE}${path.startsWith("/") ? path : `/${path}`}`;
 }
 
 function safeJson(text) {

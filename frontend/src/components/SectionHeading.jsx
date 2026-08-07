@@ -7,10 +7,10 @@ export default function SectionHeading({ eyebrow, title, description, action }) 
             {eyebrow}
           </div>
         ) : null}
-        <h2 className="font-display text-[30px] font-extrabold leading-tight tracking-[-0.03em] text-black">
+        <h2 className="font-display text-[28px] font-extrabold leading-tight tracking-[-0.03em] text-black">
           {title}
         </h2>
-        {description ? <p className="mt-2 max-w-3xl text-sm leading-7 text-zinc-600">{description}</p> : null}
+        {description ? <p className="mt-2 max-w-3xl text-sm leading-6 text-zinc-600">{description}</p> : null}
       </div>
       {action}
     </div>

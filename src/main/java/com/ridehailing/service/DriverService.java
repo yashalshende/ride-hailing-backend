@@ -64,7 +64,8 @@ public class DriverService {
     @Transactional
     public DriverResponse updateAvailability(UserAccount currentUser, UpdateAvailabilityRequest request) {
         Driver driver = getCurrentDriver(currentUser);
-        if (request.available() && rideRepository.existsByDriverIdAndStatusIn(driver.getId(), ACTIVE_RIDE_STATUSES)) {
+        if (Boolean.TRUE.equals(request.available())
+                && rideRepository.existsByDriverIdAndStatusIn(driver.getId(), ACTIVE_RIDE_STATUSES)) {
             throw new BusinessException("Driver cannot become available while handling an active ride");
         }
         driver.setAvailable(request.available());

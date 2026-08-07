@@ -1,5 +1,15 @@
 import { useEffect, useState } from "react";
 import { Link, Navigate, useNavigate } from "react-router-dom";
+import { getCurrentUser } from "../api/authApi";
+import {
+  getMyDriverProfile,
+  getMyDriverRides,
+  getNearbyRideRequests,
+  updateDriverAvailability,
+  updateDriverLocation,
+} from "../api/driverApi";
+import { getMyPayments } from "../api/paymentApi";
+import { acceptRide, completeRide, startRide } from "../api/rideApi";
 import ActionButton from "../components/ActionButton";
 import AlertBanner from "../components/AlertBanner";
 import AppShell from "../components/AppShell";
@@ -9,13 +19,10 @@ import HeroSection from "../components/HeroSection";
 import PaymentList from "../components/lists/PaymentList";
 import RideList from "../components/lists/RideList";
 import StatCard from "../components/StatCard";
+import { Input } from "../components/ui/input";
 import { useToast } from "../context/ToastContext";
-import { apiRequest } from "../lib/api";
 import { formatMoney } from "../lib/format";
-import { roleHome, roleSwitchPath } from "../lib/session";
-
-const inputClassName =
-  "h-12 w-full rounded-2xl border border-zinc-200 bg-zinc-50 px-4 text-sm text-black outline-none transition placeholder:text-zinc-400 focus:border-zinc-900";
+import { roleHome } from "../lib/session";
 
 export default function DriverDashboard({ session, setSession }) {
   const navigate = useNavigate();
@@ -25,8 +32,10 @@ export default function DriverDashboard({ session, setSession }) {
   const [nearby, setNearby] = useState([]);
   const [payments, setPayments] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [actionLoading, setActionLoading] = useState(false);
   const [error, setError] = useState("");
-  const [locationForm, setLocationForm] = useState({ latitude: "21.1501", longitude: "79.0855" });
+  const [locationForm, setLocationForm] = useState({ latitude: "", longitude: "" });
+  const [locationErrors, setLocationErrors] = useState({});
 
   useEffect(() => {
     if (!session) {
@@ -48,11 +57,11 @@ export default function DriverDashboard({ session, setSession }) {
     try {
       const token = session.accessToken;
       const [me, driver, driverRides, nearbyRides, driverPayments] = await Promise.all([
-        apiRequest("/auth/me", token),
-        apiRequest("/drivers/me", token),
-        apiRequest("/drivers/me/rides", token),
-        apiRequest("/drivers/me/nearby-requests", token),
-        apiRequest("/payments/my", token),
+        getCurrentUser(token),
+        getMyDriverProfile(token),
+        getMyDriverRides(token),
+        getNearbyRideRequests(token),
+        getMyPayments(token),
       ]);
 
       setProfile({ ...me, ...driver });
@@ -60,9 +69,10 @@ export default function DriverDashboard({ session, setSession }) {
       setNearby(nearbyRides);
       setPayments(driverPayments);
       setLocationForm({
-        latitude: String(driver.currentLatitude ?? "21.1501"),
-        longitude: String(driver.currentLongitude ?? "79.0855"),
+        latitude: String(driver.currentLatitude ?? ""),
+        longitude: String(driver.currentLongitude ?? ""),
       });
+      setLocationErrors({});
     } catch (requestError) {
       setError(requestError.message);
     } finally {
@@ -70,12 +80,11 @@ export default function DriverDashboard({ session, setSession }) {
     }
   }
 
-  async function patch(path, body, successTitle, successMessage) {
+  async function runAction(action, successTitle, successMessage) {
+    setActionLoading(true);
+
     try {
-      await apiRequest(path, session.accessToken, {
-        method: "PATCH",
-        body,
-      });
+      await action();
       pushToast({
         title: successTitle,
         message: successMessage,
@@ -89,7 +98,28 @@ export default function DriverDashboard({ session, setSession }) {
         message: requestError.message,
         tone: "danger",
       });
+    } finally {
+      setActionLoading(false);
     }
+  }
+
+  async function handleLocationSubmit() {
+    const nextErrors = validateLocationForm(locationForm);
+    setLocationErrors(nextErrors);
+
+    if (Object.values(nextErrors).some(Boolean)) {
+      return;
+    }
+
+    await runAction(
+      () =>
+        updateDriverLocation(session.accessToken, {
+          latitude: Number(locationForm.latitude),
+          longitude: Number(locationForm.longitude),
+        }),
+      "Location updated",
+      "Driver coordinates were updated successfully.",
+    );
   }
 
   if (!session) {
@@ -102,51 +132,62 @@ export default function DriverDashboard({ session, setSession }) {
     <AppShell session={session} setSession={setSession}>
       <HeroSection
         badge="Driver dashboard"
-        title="Accept nearby demand and close rides with clean controls."
-        description="The driver console keeps location, availability, ride actions, and payment outcomes in one focused view."
-        primaryAction={<ActionButton variant="primary" onClick={load}>Refresh data</ActionButton>}
+        title="Manage ride requests and live driver status."
+        description="Stay available, update your location, accept nearby requests, and complete trips."
+        primaryAction={
+          <ActionButton variant="primary" onClick={load}>
+            Refresh data
+          </ActionButton>
+        }
         secondaryAction={
-          <Link to={roleSwitchPath("ROLE_ADMIN")}>
-            <ActionButton variant="ghost">Switch to admin login</ActionButton>
+          <Link to="/login">
+            <ActionButton variant="ghost">Switch account</ActionButton>
           </Link>
         }
         stats={[
-          { label: "Current driver", value: profile?.name || session.name, hint: profile?.vehicleNo || "Vehicle pending" },
-          { label: "Nearby requests", value: nearby.length, hint: "Inside service radius" },
-          { label: "Earnings", value: formatMoney(totalEarned), hint: "Completed ride total" },
+          {
+            label: "Driver",
+            value: profile?.name || session.name,
+            hint: profile?.vehicleNo || "Vehicle pending",
+          },
+          { label: "Nearby requests", value: nearby.length, hint: "Within your radius" },
+          { label: "Total earnings", value: formatMoney(totalEarned), hint: "Completed rides" },
         ]}
       />
 
-      {error ? <AlertBanner message={error} /> : null}
+      {error ? <AlertBanner title="Unable to complete the request" message={error} /> : null}
 
       <section className="mt-8 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-        <StatCard label="Availability" value={profile?.available ? "Available" : "Busy"} hint="Driver service toggle" />
-        <StatCard label="Vehicle" value={profile?.vehicleNo || "-"} hint="Registered vehicle number" />
-        <StatCard label="Radius" value={profile?.serviceRadiusKm ? `${profile.serviceRadiusKm} km` : "-"} hint="Nearby request matching" />
-        <StatCard label="Payments" value={payments.length} hint="Auto-created after completion" />
+        <StatCard label="Availability" value={profile?.available ? "Available" : "Busy"} hint="Current status" />
+        <StatCard label="Vehicle" value={profile?.vehicleNo || "-"} hint="Registered vehicle" />
+        <StatCard
+          label="Service radius"
+          value={profile?.serviceRadiusKm ? `${profile.serviceRadiusKm} km` : "-"}
+          hint="Nearby matching range"
+        />
+        <StatCard label="Payments" value={payments.length} hint="Completed rides" />
       </section>
 
-      <section className="mt-8 grid gap-6 xl:grid-cols-[0.92fr_1.08fr]">
+      <section className="mt-8 grid items-start gap-6 xl:grid-cols-[0.92fr_1.08fr]">
         <DashboardCard tone="light">
-          <div className="text-[11px] font-bold uppercase tracking-[0.26em] text-zinc-500">Driver controls</div>
-          <h3 className="mt-3 text-2xl font-extrabold tracking-tight text-black">Update position and status</h3>
-          <p className="mt-2 text-sm leading-7 text-zinc-600">
-            These controls call the existing location and availability endpoints without changing backend behavior.
-          </p>
+          <div className="text-[11px] font-bold uppercase tracking-[0.26em] text-zinc-500">Controls</div>
+          <h3 className="mt-3 text-2xl font-extrabold tracking-tight text-black">Location and status</h3>
           <div className="mt-6 grid gap-4 md:grid-cols-2">
-            <FormField label="Latitude">
-              <input
-                className={inputClassName}
+            <FormField label="Latitude" error={locationErrors.latitude}>
+              <Input
                 value={locationForm.latitude}
+                inputMode="decimal"
+                aria-invalid={Boolean(locationErrors.latitude)}
                 onChange={(event) =>
                   setLocationForm((current) => ({ ...current, latitude: event.target.value }))
                 }
               />
             </FormField>
-            <FormField label="Longitude">
-              <input
-                className={inputClassName}
+            <FormField label="Longitude" error={locationErrors.longitude}>
+              <Input
                 value={locationForm.longitude}
+                inputMode="decimal"
+                aria-invalid={Boolean(locationErrors.longitude)}
                 onChange={(event) =>
                   setLocationForm((current) => ({ ...current, longitude: event.target.value }))
                 }
@@ -154,41 +195,31 @@ export default function DriverDashboard({ session, setSession }) {
             </FormField>
           </div>
           <div className="mt-5 flex flex-wrap gap-3">
-            <ActionButton
-              variant="secondary"
-              onClick={() =>
-                patch(
-                  "/drivers/me/location",
-                  {
-                    latitude: Number(locationForm.latitude),
-                    longitude: Number(locationForm.longitude),
-                  },
-                  "Location updated",
-                  "Driver coordinates were updated successfully.",
-                )
-              }
-            >
+            <ActionButton variant="secondary" onClick={handleLocationSubmit} disabled={actionLoading}>
               Update location
             </ActionButton>
             <ActionButton
               variant="outline"
               onClick={() =>
-                patch(
-                  "/drivers/me/availability",
-                  { available: !profile?.available },
+                runAction(
+                  () =>
+                    updateDriverAvailability(session.accessToken, {
+                      available: !profile?.available,
+                    }),
                   "Availability updated",
                   `Driver is now marked as ${profile?.available ? "unavailable" : "available"}.`,
                 )
               }
+              disabled={actionLoading}
             >
-              Set {profile?.available ? "Unavailable" : "Available"}
+              Set {profile?.available ? "unavailable" : "available"}
             </ActionButton>
           </div>
         </DashboardCard>
 
-        <DashboardCard tone="light">
-          <div className="text-[11px] font-bold uppercase tracking-[0.26em] text-zinc-500">Driver profile</div>
-          <h3 className="mt-3 text-2xl font-extrabold tracking-tight text-black">Operational details</h3>
+        <DashboardCard tone="light" className="self-start">
+          <div className="text-[11px] font-bold uppercase tracking-[0.26em] text-zinc-500">Profile</div>
+          <h3 className="mt-3 text-2xl font-extrabold tracking-tight text-black">Driver details</h3>
           <div className="mt-6 grid gap-4 md:grid-cols-2">
             <InfoTile label="Driver ID" value={profile?.id || "-"} />
             <InfoTile label="Email" value={profile?.email || session.email} />
@@ -202,29 +233,41 @@ export default function DriverDashboard({ session, setSession }) {
 
       <section className="mt-8 space-y-6">
         <RideList
-          title="Nearby requested rides"
-          description="These requests fall within the current driver's service radius."
+          title="Nearby ride requests"
+          description="Requests currently within your operating radius."
           rides={nearby}
           loading={loading}
           emptyTitle="No nearby requests"
-          emptyDescription="Try refreshing after a rider creates a new ride."
+          emptyDescription="New rider requests in your service radius will appear here."
           onAccept={(rideId) =>
-            patch(`/rides/${rideId}/accept`, undefined, "Ride accepted", `Ride #${rideId} is now assigned.`)
+            runAction(
+              () => acceptRide(session.accessToken, rideId),
+              "Ride accepted",
+              `Ride #${rideId} is now assigned.`,
+            )
           }
         />
 
         <RideList
           title="My rides"
-          description="Accepted and completed rides handled by the signed-in driver."
+          description="Assigned, ongoing, and completed trips."
           rides={rides}
           loading={loading}
           emptyTitle="No driver rides yet"
-          emptyDescription="Accept a nearby request to begin the ride lifecycle."
+          emptyDescription="Accepted rides will appear here."
           onStart={(rideId) =>
-            patch(`/rides/${rideId}/start`, undefined, "Ride started", `Ride #${rideId} is now ongoing.`)
+            runAction(
+              () => startRide(session.accessToken, rideId),
+              "Ride started",
+              `Ride #${rideId} is now ongoing.`,
+            )
           }
           onComplete={(rideId, payload) =>
-            patch(`/rides/${rideId}/complete`, payload, "Ride completed", `Ride #${rideId} was completed and payment was generated.`)
+            runAction(
+              () => completeRide(session.accessToken, rideId, payload),
+              "Ride completed",
+              `Ride #${rideId} was completed and payment was generated.`,
+            )
           }
         />
 
@@ -232,11 +275,32 @@ export default function DriverDashboard({ session, setSession }) {
           payments={payments}
           loading={loading}
           title="Driver payments"
-          description="Payments created automatically after the driver's rides are completed."
+          description="Payments created for completed rides."
         />
       </section>
     </AppShell>
   );
+}
+
+function validateLocationForm(form) {
+  return {
+    latitude: validateCoordinate(form.latitude, -90, 90, "Latitude"),
+    longitude: validateCoordinate(form.longitude, -180, 180, "Longitude"),
+  };
+}
+
+function validateCoordinate(value, min, max, label) {
+  if (!String(value ?? "").trim()) {
+    return `${label} is required.`;
+  }
+
+  const numericValue = Number(value);
+
+  if (!Number.isFinite(numericValue) || numericValue < min || numericValue > max) {
+    return `${label} must be between ${min} and ${max}.`;
+  }
+
+  return "";
 }
 
 function InfoTile({ label, value }) {

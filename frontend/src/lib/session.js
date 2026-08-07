@@ -1,8 +1,13 @@
 export const SESSION_KEY = "ride-hailing-session";
 
 export function getSession() {
-  const raw = window.localStorage.getItem(SESSION_KEY);
-  return raw ? JSON.parse(raw) : null;
+  try {
+    const raw = window.localStorage.getItem(SESSION_KEY);
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    window.localStorage.removeItem(SESSION_KEY);
+    return null;
+  }
 }
 
 export function saveSession(session) {

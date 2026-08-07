@@ -1,6 +1,7 @@
 package com.ridehailing.dto.ride;
 
 import com.ridehailing.enums.RideStatus;
+import com.ridehailing.enums.VehicleType;
 import java.time.LocalDateTime;
 
 public record RideResponse(
@@ -12,6 +13,7 @@ public record RideResponse(
         double pickupLongitude,
         double dropLatitude,
         double dropLongitude,
+        VehicleType vehicleType,
         double estimatedDistanceKm,
         int estimatedDurationMinutes,
         Double actualDistanceKm,
@@ -26,6 +28,7 @@ public record RideResponse(
         String riderName,
         Long driverId,
         String driverName,
+        VehicleType driverVehicleType,
         String driverVehicleNo,
         Long paymentId
 ) {
